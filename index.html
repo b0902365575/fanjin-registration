@@ -1,86 +1,379 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>凡進 LINE 登入測試</title>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+<title>凡進講座報名系統</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      padding: 30px 20px;
-      text-align: center;
-    }
-
-    .box {
-      background: white;
-      padding: 30px 20px;
-      border-radius: 15px;
-      max-width: 480px;
-      margin: auto;
-    }
-
-    h1 {
-      color: #d96b13;
-      font-size: 24px;
-    }
-
-    #status {
-      font-size: 18px;
-      line-height: 1.8;
-      white-space: pre-wrap;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f5f5f5;color:#333;
+  font-family:Arial,"Microsoft JhengHei",sans-serif;
+}
+.container{
+  max-width:520px;margin:auto;background:#fff;
+  min-height:100vh;
+}
+.header{
+  background:linear-gradient(135deg,#f28c28,#d96b13);
+  color:white;padding:30px 18px;text-align:center;
+}
+.brand{font-size:14px}
+h1{font-size:26px;line-height:1.5}
+.content{padding:22px}
+h2{
+  font-size:19px;border-left:5px solid #f28c28;
+  padding-left:10px;margin:25px 0 15px;
+}
+.session{
+  display:block;border:2px solid #ddd;
+  border-radius:12px;padding:15px;margin-bottom:12px;
+  cursor:pointer;
+}
+.session:has(input:checked){
+  border-color:#f28c28;background:#fff7ed;
+}
+.closed{background:#eee;color:#888;cursor:not-allowed}
+.date{font-size:18px;font-weight:bold}
+.detail{font-size:14px;color:#666;margin-top:8px}
+.remaining{color:#16834a;font-weight:bold;margin-top:8px}
+.closed .remaining{color:#b44433}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:bold;margin-bottom:8px}
+.field input{
+  width:100%;padding:14px;border:1px solid #ccc;
+  border-radius:8px;font-size:16px;
+}
+.notice{
+  background:#fff3e3;padding:15px;border-radius:8px;
+  font-size:14px;line-height:1.8;margin:20px 0;
+}
+.consent{font-size:14px;line-height:1.7}
+button{
+  width:100%;background:#e87c24;color:white;
+  border:0;border-radius:10px;padding:17px;
+  font-size:17px;font-weight:bold;
+  margin-top:20px;cursor:pointer;
+}
+button:disabled{background:#aaa;cursor:not-allowed}
+#message,#lineStatus{
+  margin-top:15px;text-align:center;line-height:1.8;
+  overflow-wrap:anywhere;
+}
+#footer{
+  padding:25px;text-align:center;font-size:12px;color:#888;
+}
+</style>
 </head>
 
 <body>
+<div class="container">
 
-  <div class="box">
-    <h1>凡進講座報名系統</h1>
-    <h2>LINE 登入測試</h2>
-    <div id="status">正在連接 LINE，請稍候...</div>
-  </div>
+<div class="header">
+  <div class="brand">凡進｜低成本創業資金陪跑教練</div>
+  <h1>低成本創業資金<br>實戰講座</h1>
+  <div>線上預約報名</div>
+</div>
 
-  <script>
-    async function main() {
-      const status = document.getElementById('status');
+<div class="content">
 
-      try {
-        await Promise.race([
-          liff.init({
-            liffId: '2013249217-xbGQhAkb'
-          }),
-          new Promise((_, reject) =>
-            setTimeout(() =>
-              reject(new Error('LINE 初始化逾時')), 15000)
-          )
-        ]);
+<div id="lineStatus">正在連接 LINE……</div>
 
-        if (!liff.isLoggedIn()) {
-          status.textContent = '尚未登入 LINE，正在前往登入...';
-          liff.login();
-          return;
-        }
+<form id="registrationForm">
 
-        const profile = await liff.getProfile();
-        const idToken = liff.getIDToken();
+<h2>選擇講座場次</h2>
+<div id="sessions">正在讀取講座場次……</div>
 
-        status.textContent =
-          'LINE 登入成功！\n\n' +
-          'LINE 名稱：' + profile.displayName + '\n\n' +
-          '身分憑證：' + (idToken ? '取得成功' : '取得失敗');
+<h2>填寫報名資料</h2>
 
-      } catch (error) {
-        status.textContent =
-          'LINE 初始化失敗：' + error.message;
-      }
+<div class="field">
+  <label for="name">姓名（必填）</label>
+  <input id="name" type="text"
+         maxlength="50" required
+         placeholder="請輸入姓名">
+</div>
+
+<div class="field">
+  <label for="company">公司或商號</label>
+  <input id="company" type="text"
+         maxlength="100"
+         placeholder="請輸入公司或商號名稱">
+</div>
+
+<div class="field">
+  <label for="phone">聯絡手機（必填）</label>
+  <input id="phone" type="tel"
+         inputmode="numeric"
+         maxlength="10" pattern="09[0-9]{8}"
+         required placeholder="09XXXXXXXX">
+</div>
+
+<div class="notice">
+  ● 每場限額20人，額滿即停止報名。<br>
+  ● 請確認姓名與手機號碼正確。<br>
+  ● 同一場次請勿重複報名。
+</div>
+
+<div id="testNotice" class="notice">
+  目前為系統測試模式，不會儲存報名資料。
+</div>
+
+<label class="consent" id="consentLabel" hidden>
+  <input type="checkbox" id="consent">
+  我已閱讀並同意個人資料蒐集告知。
+</label>
+
+<button id="submitBtn" type="submit" disabled>
+  測試送出
+</button>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+</form>
+</div>
+
+<div id="footer">凡進｜低成本創業資金陪跑教練</div>
+
+</div>
+
+<script>
+const LIFF_ID = '2013249217-xbGQhAkb';
+
+const API_URL =
+'https://script.google.com/macros/s/AKfycbybiD6DDKCBc9194p32oxpw9RhCToypsvD7AzF-6WLytZYy98-_JyWIDuv3ttbwDBhH/exec';
+
+const TEST_MODE = true;
+
+let lineReady = false;
+let sessionsReady = false;
+let busy = false;
+
+const message = document.getElementById('message');
+const lineStatus = document.getElementById('lineStatus');
+const submitBtn = document.getElementById('submitBtn');
+
+function updateButton() {
+  const available = document.querySelector(
+    'input[name="sessionId"]:not(:disabled)'
+  );
+
+  submitBtn.disabled =
+    !lineReady || !sessionsReady || !available || busy;
+}
+
+async function apiRequest(options = {}) {
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(), 30000
+  );
+
+  try {
+    const res = await fetch(API_URL, {
+      ...options,
+      credentials: 'omit',
+      redirect: 'follow',
+      signal: controller.signal
+    });
+
+    if (!res.ok) throw new Error('連線失敗');
+
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function initLine() {
+  try {
+    await Promise.race([
+      liff.init({liffId: LIFF_ID}),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(
+          new Error('LINE 連接逾時')
+        ), 15000)
+      )
+    ]);
+
+    if (!liff.isLoggedIn()) {
+      lineStatus.textContent =
+        '請從 LINE 聊天室開啟報名網頁';
+      return;
     }
 
-    main();
-  </script>
+    if (!liff.getIDToken()) {
+      throw new Error('無法取得登入憑證');
+    }
 
+    lineReady = true;
+    lineStatus.textContent = '✓ LINE 登入成功';
+    lineStatus.style.color = '#16834a';
+
+  } catch (error) {
+    lineStatus.textContent =
+      'LINE 登入失敗：' + error.message;
+  }
+
+  updateButton();
+}
+
+async function loadSessions() {
+  sessionsReady = false;
+
+  document.getElementById('sessions').textContent =
+    '正在讀取講座場次……';
+
+  updateButton();
+
+  try {
+    const data = await apiRequest();
+
+    if (!data.success || !Array.isArray(data.sessions)) {
+      throw new Error('場次讀取失敗');
+    }
+
+    showSessions(data.sessions);
+    sessionsReady = true;
+
+  } catch (error) {
+    document.getElementById('sessions').textContent =
+      '場次讀取失敗，請重新開啟網頁。';
+  }
+
+  updateButton();
+}
+
+function showSessions(sessions) {
+  const container = document.getElementById('sessions');
+  container.textContent = '';
+
+  if (!sessions.length) {
+    container.textContent = '目前尚無講座場次';
+    return;
+  }
+
+  sessions.forEach(s => {
+    const available =
+      s.remaining > 0 && s.status === '開放報名';
+
+    const card = document.createElement('label');
+
+    card.className = available
+      ? 'session' : 'session closed';
+
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'sessionId';
+    radio.value = s.id;
+    radio.disabled = !available;
+    radio.required = available;
+
+    const date = document.createElement('span');
+    date.className = 'date';
+    date.textContent = ' ' + s.date;
+
+    const time = document.createElement('div');
+    time.className = 'detail';
+    time.textContent = s.startTime + '－' + s.endTime;
+
+    const location = document.createElement('div');
+    location.className = 'detail';
+    location.textContent = s.location;
+
+    const remaining = document.createElement('div');
+    remaining.className = 'remaining';
+
+    remaining.textContent = available
+      ? '剩餘 ' + s.remaining + ' 個名額'
+      : (s.remaining === 0 ? '本場次已額滿' : s.status);
+
+    card.append(radio,date,time,location,remaining);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById('registrationForm')
+.addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  if (busy || !lineReady || !sessionsReady) return;
+
+  const selected = document.querySelector(
+    'input[name="sessionId"]:checked'
+  );
+
+  if (!selected || selected.disabled) {
+    message.textContent = '請選擇可報名場次';
+    return;
+  }
+
+  busy = true;
+  updateButton();
+  message.textContent = '正在處理，請稍候……';
+
+  try {
+    let payload = {action:'register'};
+
+    if (!TEST_MODE) {
+      const token = liff.getIDToken();
+
+      if (!token) throw new Error('LINE 登入已失效');
+
+      payload = {
+        action:'register',
+        sessionId:selected.value,
+        name:document.getElementById('name').value.trim(),
+        company:document.getElementById('company').value.trim(),
+        phone:document.getElementById('phone').value.trim(),
+        consent:document.getElementById('consent').checked,
+        idToken:token
+      };
+    }
+
+    const result = await apiRequest({
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify(payload)
+    });
+
+    if (TEST_MODE) {
+      message.textContent =
+        '✓ 後端已回應：' + result.message;
+    } else if (result.success) {
+      message.textContent =
+        '✓ 報名成功！剩餘 ' +
+        result.remaining + ' 個名額';
+
+      document.getElementById('registrationForm').reset();
+      await loadSessions();
+    } else {
+      message.textContent = result.message;
+      await loadSessions();
+    }
+
+  } catch (error) {
+    message.textContent = TEST_MODE
+      ? '後端連線測試失敗，請截圖回報。'
+      : '無法確認報名結果，請聯絡官方 LINE 確認。';
+  } finally {
+    busy = false;
+    updateButton();
+  }
+});
+
+if (!TEST_MODE) {
+  document.getElementById('testNotice').hidden = true;
+  document.getElementById('consentLabel').hidden = false;
+  document.getElementById('consent').required = true;
+  submitBtn.textContent = '確認送出報名';
+}
+
+initLine();
+loadSessions();
+</script>
 </body>
 </html>
