@@ -316,11 +316,10 @@ document.getElementById('registrationForm')
   message.textContent = '正在處理，請稍候……';
 
   try {
-    let payload = {
+let payload = {
   action: 'testRegister',
   idToken: liff.getIDToken()
-};目前為系統測試模式，僅寫入測試資料，不占用正式名額。
-
+};
     if (!TEST_MODE) {
       const token = liff.getIDToken();
 
